@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>베이비 라디오 - 프로필 등록 (MVP 시연)</title>
+    <style>
+        /* CSS: 스타일링 */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8; /* 은은한 배경색 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff69b4; /* 핑크색 강조 */
+            margin-bottom: 5px;
+            font-size: 2em;
+        }
+
+        p.subtitle {
+            color: #6c757d;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #e65a9e;
+        }
+
+        .note {
+            margin-top: 25px;
+            font-size: 0.8em;
+            color: #adb5bd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>베이비 라디오</h1>
+        <p class="subtitle">우리 아기에게 <span style="color: #ff69b4; font-weight: bold;">꼭 맞는 콘텐츠</span>를 추천해 드려요.</p>
+
+        <div class="input-group">
+            <label for="babyName">👶 아기 이름</label>
+            <input type="text" id="babyName" placeholder="예: 김재미">
+        </div>
+
+        <div class="input-group">
+            <label for="babyGender">✨ 아기 성별 (선택 사항)</label>
+            <select id="babyGender">
+                <option value="">-- 선택 안 함 --</option>
+                <option value="남아">남아</option>
+                <option value="여아">여아</option>
+            </select>
+        </div>
+
+        <button onclick="registerProfile()">
+            👉 프로필 등록하고 콘텐츠 추천받기
+        </button>
+
+        <p class="note">* 만 0세 ~ 만 7세 대상 맞춤 추천 서비스입니다.</p>
+    </div>
+
+    <script>
+        // JavaScript: 동작 및 데이터 처리
+        function registerProfile() {
+            const name = document.getElementById('babyName').value.trim();
+            const gender = document.getElementById('babyGender').value;
+
+            // 필수 입력값 검증
+            if (name === "") {
+                alert("👶 아기 이름을 입력해 주세요.");
+                return;
+            }
+
+            // 시연용 데이터 저장 (실제 서버 통신 대신 콘솔에 출력)
+            console.log("--- 프로필 등록 데이터 ---");
+            console.log(`이름: ${name}`);
+            console.log(`성별: ${gender || '선택 안 함'}`);
+            console.log("-----------------------");
+
+            // 등록 완료 알림 및 다음 페이지 이동 시뮬레이션
+            const message = `${name} 아기 프로필 등록이 완료되었습니다! 이제 맞춤 콘텐츠를 추천해 드릴게요.`;
+            alert(message);
+            
+            /// --- 이 부분을 수정합니다 ---
+            // 메인 콘텐츠 목록 페이지로 이름과 성별을 전달하며 이동
+            // URLSearchParams를 사용하여 데이터 전달
+            window.location.href = `main.html?name=${encodeURIComponent(name)}&gender=${encodeURIComponent(gender)}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>베이비 라디오 - 메인 콘텐츠 (MVP 시연)</title>
+    <style>
+        /* CSS: 스타일링 */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column; /* 세로 방향 정렬 */
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        p.welcome-message {
+            color: #495057;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e9ecef;
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding-top: 10px;
+        }
+
+        .tab-button {
+            padding: 15px 0;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: #6c757d;
+            border: none;
+            background: none;
+            flex-grow: 1; /* 탭 버튼이 공간을 균등하게 차지 */
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .tab-button.active {
+            color: #ff69b4;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; /* border-bottom 두께만큼 위로 */
+            left: 0;
+            width: 100%;
+            height: 3px; /* 활성 탭 밑줄 */
+            background-color: #ff69b4;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+        }
+
+        .search-bar input {
+            flex-grow: 1;
+            padding: 10px;
+            border: none;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .search-bar span { /* 검색 아이콘 시뮬레이션 */
+            font-size: 1.2em;
+            color: #adb5bd;
+            margin-left: 10px;
+        }
+
+        .content-list {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+        }
+
+        .content-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .content-item:last-child {
+            border-bottom: none;
+        }
+
+        .content-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .item-thumbnail {
+            width: 60px;
+            height: 60px;
+            background-color: #ffe0f0; /* 썸네일 배경색 */
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.5em;
+            color: #ff69b4;
+        }
+
+        .item-info {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .item-info h3 {
+            margin: 0;
+            font-size: 1.1em;
+            color: #343a40;
+            line-height: 1.4;
+        }
+
+        .item-info p {
+            margin: 5px 0 0;
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+
+        .item-time {
+            font-size: 0.8em;
+            color: #adb5bd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>베이비 라디오</h1>
+        <p id="welcomeMessage" class="welcome-message">환영합니다! 맞춤 콘텐츠를 추천해 드릴게요.</p>
+    </div>
+
+    <div class="search-bar">
+        <input type="text" placeholder="검색어를 입력하세요...">
+        <span>🔍</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-button active" data-category="all">✨ 추천</button>
+        <button class="tab-button" data-category="story">📖 동화</button>
+        <button class="tab-button" data-category="education">🧠 육아/교육</button>
+        <button class="tab-button" data-category="playlist">🎶 내 재생 목록</button>
+    </div>
+
+    <div class="content-list" id="contentList">
+        </div>
+
+    <script>
+        // JavaScript: 동작 및 데이터 처리
+        const allContents = [
+            {
+                id: 'rec1',
+                category: 'recommend',
+                title: '잠이 솔솔 꿀잠 동화: 아기 곰의 달님 찾기',
+                description: '우리 아기 첫 동화, 포근한 목소리로 들려주는 이야기',
+                time: '12:30',
+                icon: '🐻'
+            },
+            {
+                id: 'edu1',
+                category: 'education',
+                title: '맘스톡 DJ쇼: 초보 엄마를 위한 육아 필수템 가이드',
+                description: '육아 전문가가 엄선한 베스트 아이템 공개!',
+                time: '18:10',
+                icon: '🎙️'
+            },
+            {
+                id: 'story1',
+                category: 'story',
+                title: '피키캐스트 동화: 에버랜드 vs 서울랜드, 어디가 더 좋을까?',
+                description: '아이와 가볼 만한 곳, 재밌게 듣는 비교 탐방기',
+                time: '09:45',
+                icon: '🎢'
+            },
+            {
+                id: 'rec2',
+                category: 'recommend',
+                title: '창의력 쑥쑥 동요: 반짝반짝 작은 별',
+                description: '아이들이 좋아하는 신나는 동요와 함께!',
+                time: '03:10',
+                icon: '🌟'
+            },
+            {
+                id: 'edu2',
+                category: 'education',
+                title: '육아 상식 Q&A: 아기 열이 날 때, 어떻게 해야 할까요?',
+                description: '응급 상황 대처법, 베테랑 소아과 의사에게 듣다',
+                time: '15:00',
+                icon: '👩‍⚕️'
+            },
+            {
+                id: 'story2',
+                category: 'story',
+                title: '명작 동화: 아기 돼지 삼형제',
+                description: '아이들에게 교훈을 주는 고전 명작 이야기',
+                time: '08:20',
+                icon: '🐷'
+            },
+            {
+                id: 'play1',
+                category: 'playlist',
+                title: '나만의 육아 위로 플레이리스트',
+                description: '지친 부모님들을 위한 힐링 오디오',
+                time: '35:00',
+                icon: '🎧'
+            }
+        ];
+
+        let currentCategory = 'all'; // 현재 활성화된 카테고리
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // URL에서 아기 이름과 성별 가져오기
+            const urlParams = new URLSearchParams(window.location.search);
+            const babyName = urlParams.get('name');
+            const babyGender = urlParams.get('gender');
+            
+            const welcomeMessageElement = document.getElementById('welcomeMessage');
+            if (babyName) {
+                welcomeMessageElement.textContent = `${babyName} 아기에게 맞춰 추천해요!`;
+            } else {
+                welcomeMessageElement.textContent = `환영합니다! 맞춤 콘텐츠를 추천해 드릴게요.`;
+            }
+
+            // 초기 콘텐츠 로드 (추천 탭)
+            renderContents(allContents);
+
+            // 탭 버튼 클릭 이벤트 설정
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    event.target.classList.add('active');
+                    currentCategory = event.target.dataset.category;
+                    filterContents(currentCategory);
+                });
+            });
+        });
+
+        // 콘텐츠를 화면에 렌더링하는 함수
+        function renderContents(contentsToRender) {
+            const contentList = document.getElementById('contentList');
+            contentList.innerHTML = ''; // 기존 목록 초기화
+
+            if (contentsToRender.length === 0) {
+                contentList.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px;">아직 해당 카테고리에 콘텐츠가 없습니다.</p>';
+                return;
+            }
+
+            contentsToRender.forEach(content => {
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('content-item');
+                itemDiv.setAttribute('data-id', content.id); // 콘텐츠 ID 추가
+
+                itemDiv.innerHTML = `
+                    <div class="item-thumbnail">${content.icon}</div>
+                    <div class="item-info">
+                        <h3>${content.title}</h3>
+                        <p>${content.description}</p>
+                    </div>
+                    <div class="item-time">${content.time}</div>
+                `;
+                contentList.appendChild(itemDiv);
+
+                // 아이템 클릭 시 이벤트 (플레이어 페이지로 이동)
+                itemDiv.addEventListener('click', () => {
+                    // 콘텐츠 정보를 쿼리 파라미터로 넘겨주며 player.html로 이동
+                    window.location.href = `player.html?title=${encodeURIComponent(content.title)}&time=${encodeURIComponent(content.time)}&icon=${encodeURIComponent(content.icon)}`;
+                });
+            });
+        }
+
+        // 카테고리에 따라 콘텐츠를 필터링하는 함수
+        function filterContents(category) {
+            let filtered = [];
+            if (category === 'all' || category === 'recommend') {
+                // '추천' 탭은 모든 콘텐츠를 보여주되, 'recommend' 카테고리를 우선 표시
+                filtered = [...allContents].sort((a,b) => (a.category === 'recommend' ? -1 : 1));
+            } else {
+                filtered = allContents.filter(content => content.category === category);
+            }
+            renderContents(filtered);
+        }
+
+    </script>
+</body>
+</html>
